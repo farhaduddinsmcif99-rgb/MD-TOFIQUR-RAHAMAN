@@ -1,0 +1,154 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "User profile and metadata",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "username": { "type": "string" },
+        "displayName": { "type": "string" },
+        "bio": { "type": "string" },
+        "profileImage": { "type": "string", "format": "url" },
+        "bannerImage": { "type": "string", "format": "url" },
+        "followersCount": { "type": "number" },
+        "followingCount": { "type": "number" },
+        "hypeScore": { "type": "number" },
+        "badges": { "type": "array", "items": { "type": "string" } },
+        "mood": { "type": "string", "enum": ["🔥 Hype", "🎮 Gaming", "📚 Study", "🎵 Music", "😴 Chill"] },
+        "status": { "type": "string", "enum": ["online", "offline", "away"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "username", "displayName"]
+    },
+    "Post": {
+      "title": "Post",
+      "description": "User generated content",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "authorId": { "type": "string" },
+        "content": { "type": "string" },
+        "images": { "type": "array", "items": { "type": "string", "format": "url" } },
+        "likesCount": { "type": "number" },
+        "commentsCount": { "type": "number" },
+        "repostsCount": { "type": "number" },
+        "hashtags": { "type": "array", "items": { "type": "string" } },
+        "type": { "type": "string", "enum": ["post", "repost"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["authorId", "content", "createdAt"]
+    },
+    "Comment": {
+      "title": "Comment",
+      "description": "Comment on a post",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "postId": { "type": "string" },
+        "authorId": { "type": "string" },
+        "content": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["postId", "authorId", "content", "createdAt"]
+    },
+    "Like": {
+      "title": "Like",
+      "description": "Like on a post",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "postId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      }
+    },
+    "Follow": {
+      "title": "Follow",
+      "description": "Follow relationship",
+      "type": "object",
+      "properties": {
+        "followerId": { "type": "string" },
+        "followingId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      }
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "User notification",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "type": { "type": "string", "enum": ["like", "follow", "comment", "mention", "message"] },
+        "fromUserId": { "type": "string" },
+        "targetId": { "type": "string" },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      }
+    },
+    "Message": {
+      "title": "Message",
+      "description": "Direct message or chat message",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "chatId": { "type": "string" },
+        "senderId": { "type": "string" },
+        "content": { "type": "string" },
+        "image": { "type": "string", "format": "url" },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      }
+    },
+    "Chat": {
+      "title": "Chat",
+      "description": "Conversation between users",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "participants": { "type": "array", "items": { "type": "string" } },
+        "lastMessage": { "type": "object" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      }
+    },
+    "Room": {
+      "title": "Room",
+      "description": "Community room",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "type": { "type": "string", "enum": ["study", "gaming", "music", "tech", "general"] },
+        "description": { "type": "string" },
+        "icon": { "type": "string" },
+        "memberCount": { "type": "number" },
+        "ownerId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      }
+    },
+    "Hashtag": {
+      "title": "Hashtag",
+      "description": "Hashtag metadata",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "usageCount": { "type": "number" },
+        "lastUsedAt": { "type": "string", "format": "date-time" }
+      }
+    }
+  },
+  "firestore": {
+    "/users/{userId}": { "schema": "User", "description": "User profiles" },
+    "/posts/{postId}": { "schema": "Post", "description": "Global posts" },
+    "/posts/{postId}/comments/{commentId}": { "schema": "Comment", "description": "Comments on a post" },
+    "/posts/{postId}/likes/{userId}": { "schema": "Like", "description": "Likes on a post" },
+    "/follows/{followId}": { "schema": "Follow", "description": "Follow relationships" },
+    "/notifications/{notificationId}": { "schema": "Notification", "description": "User notifications" },
+    "/chats/{chatId}": { "schema": "Chat", "description": "Private chats" },
+    "/chats/{chatId}/messages/{messageId}": { "schema": "Message", "description": "Messages within a chat" },
+    "/rooms/{roomId}": { "schema": "Room", "description": "Community rooms" },
+    "/rooms/{roomId}/messages/{messageId}": { "schema": "Message", "description": "Messages within a room" },
+    "/hashtags/{name}": { "schema": "Hashtag", "description": "Trending hashtags" }
+  }
+}
